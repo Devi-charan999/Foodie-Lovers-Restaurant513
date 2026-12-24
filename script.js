@@ -643,18 +643,58 @@ document.getElementById("checkoutForm").addEventListener("submit", async functio
     : "Order saved offline (backend unreachable).");
 });
 
-function generateQR() {
-  const menuURL = window.location.href.split("#")[0] + "#menu";
+function getCleanMenuURL() {
+  const { protocol, hostname, origin, pathname } = window.location;
+  // Strip Netlify deploy-preview hash (e.g. 6b2d1e...--site.netlify.app -> site.netlify.app)
+  // so the QR stays short, permanent, and easy to scan
+  const cleanHost = hostname.replace(/^[a-f0-9]{16,}--([^.]+\.netlify\.app)$/i, "$1");
+  const baseOrigin = cleanHost !== hostname ? `${protocol}//${cleanHost}` : origin;
+  const cleanPath = pathname.replace(/index\.html$/i, "");
+  return `${baseOrigin}${cleanPath}#menu`;
+}
+
+async function generateQR() {
+  const qrEl = document.getElementById("qrcode");
+  const urlDisplay = document.getElementById("qrUrlDisplay");
+  if (!qrEl) return;
+
+  let menuURL = getCleanMenuURL();
+  const host = window.location.hostname;
+  const isLocalHost =
+    window.location.protocol === "file:" ||
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "";
+
+  if (isLocalHost) {
+    try {
+      const res = await fetch(`${API_BASE}/api/network-info`, { cache: "no-store" });
+      if (res.ok) {
+        const info = await res.json();
+        if (info.menuUrl) menuURL = info.menuUrl;
+      }
+    } catch {
+      // Keep fallback URL if backend is offline
+    }
+  }
+
+  if (urlDisplay) {
+    urlDisplay.textContent = menuURL;
+    urlDisplay.title = menuURL;
+  }
 
   if (window.QRCode) {
-    document.getElementById("qrcode").innerHTML = "";
-    new QRCode(document.getElementById("qrcode"), {
+    qrEl.innerHTML = "";
+    new QRCode(qrEl, {
       text: menuURL,
-      width: 150,
-      height: 150
+      width: 200,
+      height: 200,
+      colorDark: "#000000",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
     });
   } else {
-    document.getElementById("qrcode").textContent =
+    qrEl.textContent =
       "QR library failed to load. Check your internet connection.";
   }
 }
@@ -663,15 +703,29 @@ function downloadQR() {
   const canvas = document.querySelector("#qrcode canvas");
   const image = document.querySelector("#qrcode img");
 
-  const url = canvas ? canvas.toDataURL("image/png") : image?.src;
-
-  if (!url) {
+  if (!canvas && !image?.src) {
     alert("QR code is not ready.");
     return;
   }
 
+  // Add a clean pure-white quiet zone so downloaded QR prints scan reliably
+  const pad = 24;
+  const size = 256;
+  const out = document.createElement("canvas");
+  out.width = size + pad * 2;
+  out.height = size + pad * 2;
+  const ctx = out.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, out.width, out.height);
+  ctx.imageSmoothingEnabled = false;
+  if (canvas) {
+    ctx.drawImage(canvas, pad, pad, size, size);
+  } else {
+    ctx.drawImage(image, pad, pad, size, size);
+  }
+
   const a = document.createElement("a");
-  a.href = url;
+  a.href = out.toDataURL("image/png");
   a.download = "Foodie-Lovers-Menu-QR.png";
   a.click();
 }

@@ -3499,3 +3499,37 @@ button.place-order-btn:hover {
 .rzp-qr-dl:hover {
   text-decoration: underline;
 }
+
+.qr-url-display {
+  display: block;
+  margin-top: 6px;
+  font-family: monospace;
+  font-size: 11px !important;
+  color: #0755a5 !important;
+  word-break: break-all;
+}
+
+/* High-contrast scannable QR card upgrade */
+.qr-card {
+  max-width: 310px;
+}
+
+.qr-frame {
+  padding: 18px;
+  background: #ffffff !important;
+  border: 1.5px solid #cbd5e1 !important;
+}
+
+#qrcode {
+  width: 200px !important;
+  min-height: 200px !important;
+  background: #ffffff;
+}
+
+#qrcode img,
+#qrcode canvas {
+  display: block;
+  width: 200px !important;
+  height: 200px !important;
+  image-rendering: pixelated;
+}

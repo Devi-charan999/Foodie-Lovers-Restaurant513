@@ -2,6 +2,7 @@ require("dotenv").config();
 const path = require("path");
 const fs = require("fs");
 const http = require("http");
+const os = require("os");
 const crypto = require("crypto");
 const express = require("express");
 const cors = require("cors");
@@ -341,6 +342,38 @@ app.delete("/api/orders/:id", (req, res) => {
   res.json({ deleted: id });
 });
 
+function getLocalIPv4() {
+  const nets = os.networkInterfaces();
+  const candidates = [];
+  for (const [name, addrs] of Object.entries(nets)) {
+    for (const net of addrs || []) {
+      const isV4 = net.family === "IPv4" || net.family === 4;
+      if (!isV4 || net.internal) continue;
+      if (net.address.startsWith("169.254.")) continue;
+      candidates.push({ name, address: net.address });
+    }
+  }
+  const preferred =
+    candidates.find((c) => /wi-?fi|wlan|wireless/i.test(c.name) && /^192\.168\./.test(c.address)) ||
+    candidates.find((c) => /^192\.168\./.test(c.address)) ||
+    candidates.find((c) => /^10\./.test(c.address)) ||
+    candidates[0];
+  return preferred ? preferred.address : "localhost";
+}
+
+// Public: network URL for scannable phone QR codes
+app.get("/api/network-info", (_req, res) => {
+  const publicUrl = (process.env.PUBLIC_URL || "").trim().replace(/\/+$/, "");
+  const localIp = getLocalIPv4();
+  const baseUrl = publicUrl || `http://${localIp}:${PORT}`;
+  res.json({
+    localIp,
+    port: PORT,
+    baseUrl,
+    menuUrl: `${baseUrl}/#menu`
+  });
+});
+
 // Serve the existing frontend directly from parent folder
 app.use(express.static(path.join(__dirname, "..")));
 
@@ -351,7 +384,10 @@ io.on("connection", (socket) => {
   });
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, "0.0.0.0", () => {
   ensureDb();
-  console.log(`Foodie Lovers server running at http://localhost:${PORT}`);
+  const localIp = getLocalIPv4();
+  console.log(`Foodie Lovers server running at:`);
+  console.log(`  Local:   http://localhost:${PORT}`);
+  console.log(`  Network: http://${localIp}:${PORT}  (scan QR from phone on same Wi-Fi)`);
 });
