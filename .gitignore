@@ -1,0 +1,17 @@
+# Secrets & environment variables (NEVER commit!)
+.env
+backend/.env
+*.env.local
+
+# Dependencies
+node_modules/
+backend/node_modules/
+
+# Runtime database (auto-created on server start)
+backend/data/db.json
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

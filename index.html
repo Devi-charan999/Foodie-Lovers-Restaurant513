@@ -1,0 +1,610 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Foodie Lovers Restaurant - Digital Menu</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<aside class="sidebar" id="sidebar" aria-label="Main Sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-info">
+      <span class="brand-logo">🍴</span>
+      <div>
+        <strong>Foodie Lovers</strong>
+        <small>Restaurant</small>
+      </div>
+    </div>
+    <button type="button" class="sidebar-close" onclick="closeSidebar()" aria-label="Close sidebar">✕</button>
+  </div>
+
+  <div class="sidebar-section">
+    <span class="sidebar-label">Navigation</span>
+    <a href="#" class="sidebar-link" onclick="closeSidebar()">
+      <span class="sidebar-icon">🏠</span> Home
+    </a>
+    <a href="#conveyor" class="sidebar-link" onclick="closeSidebar()">
+      <span class="sidebar-icon">🔄</span> Live Belt Menu
+    </a>
+    <a href="#menu" class="sidebar-link" onclick="closeSidebar()">
+      <span class="sidebar-icon">🍽️</span> Food Menu
+    </a>
+    <button type="button" class="sidebar-link" onclick="openCart(); closeSidebar();">
+      <span class="sidebar-icon">🛒</span> Cart
+      <span class="sidebar-badge" id="sidebarCartCount">0</span>
+    </button>
+    <button type="button" class="sidebar-link" onclick="openKitchen(); closeSidebar();">
+      <span class="sidebar-icon">👨‍🍳</span> Kitchen
+      <span class="sidebar-badge kds-badge" id="sidebarKitchenCount">0</span>
+    </button>
+    <button type="button" class="sidebar-link" onclick="openAdmin(); closeSidebar();">
+      <span class="sidebar-icon">⚙️</span> Admin
+    </button>
+  </div>
+
+  <div class="sidebar-section sidebar-categories-section">
+    <span class="sidebar-label">Food Categories</span>
+    <div id="sidebarCategories"></div>
+  </div>
+
+  <div class="sidebar-footer">
+    <strong>Open Daily</strong>
+    <small>11:00 AM – 11:00 PM</small>
+    <span class="sidebar-status">● Accepting Table Orders</span>
+  </div>
+</aside>
+
+<div class="page-wrapper">
+
+<button type="button" class="sidebar-toggle mobile-menu-btn" onclick="toggleSidebar()" aria-label="Open sidebar">☰</button>
+
+<section class="launch-banner" id="launchBanner" data-scene="0" aria-label="Foodie Lovers Collection Banner">
+  <div class="bt-bg-flood" aria-hidden="true"></div>
+  <div class="bt-blue-halo" aria-hidden="true"></div>
+
+  <!-- Top bar -->
+  <div class="bt-topbar">
+    <div class="bt-brand-pill">
+      <span class="bt-brand-dot">🍴</span>
+      <strong>Foodie Lovers Restaurant</strong>
+    </div>
+    <div class="bt-top-actions">
+      <a href="#qr" class="bt-btn-ghost">Scan QR</a>
+    </div>
+  </div>
+
+  <!-- Stage: 6 scenes matching 19s collection reveal pacing -->
+  <div class="bt-stage">
+
+    <!-- SCENE 1: Square cover on black with rapid palette swaps between ornaments -->
+    <div class="bt-scene bt-s1" data-lb-scene="0">
+      <div class="bt-ornament-row">
+        <span class="bt-ornament" aria-hidden="true">✦</span>
+        <div class="bt-cover-card" id="btCoverCard">
+          <span class="bt-cover-kicker">Collection</span>
+          <strong class="bt-cover-word" id="btCoverWord">FOODIE</strong>
+          <small class="bt-cover-sub" id="btCoverSub">Signature Menu</small>
+        </div>
+        <span class="bt-ornament" aria-hidden="true">✦</span>
+      </div>
+    </div>
+
+    <!-- SCENE 2: Cover color floods stage -> previews fan out beneath heading -->
+    <div class="bt-scene bt-s2" data-lb-scene="1">
+      <div class="bt-collection-head">
+        <span class="bt-eyebrow">Signature Menu Templates</span>
+        <h1>Foodie Lovers <em>Collection</em></h1>
+      </div>
+      <div class="bt-fan-deck">
+        <div class="bt-fan-card f1"><img src="images/paneer-tikka.jpg" alt="Paneer Tikka"><span>Starters</span></div>
+        <div class="bt-fan-card f2"><img src="images/veg-burger.jpg" alt="Veg Burger"><span>Burgers</span></div>
+        <div class="bt-fan-card f3"><img src="images/hyderabadi-dum-biryani.jpg" alt="Hyderabadi Dum Biryani"><span>Biryanis</span></div>
+        <div class="bt-fan-card f4"><img src="images/pizza.jpg" alt="Pizza"><span>Main Course</span></div>
+        <div class="bt-fan-card f5"><img src="images/chocolate-cake.jpg" alt="Chocolate Cake"><span>Desserts</span></div>
+      </div>
+    </div>
+
+    <!-- SCENE 3: Fan straightens into horizontal row, center card grows forward -->
+    <div class="bt-scene bt-s3" data-lb-scene="2">
+      <p class="bt-mini-heading">Select a Featured Menu</p>
+      <div class="bt-row-deck">
+        <div class="bt-row-card"><img src="images/paneer-tikka.jpg" alt="Paneer Tikka"><span>Starters</span></div>
+        <div class="bt-row-card"><img src="images/veg-burger.jpg" alt="Veg Burger"><span>Burgers</span></div>
+        <div class="bt-row-card is-center"><img src="images/hyderabadi-dum-biryani.jpg" alt="Hyderabadi Dum Biryani"><span>Royal Biryanis</span></div>
+        <div class="bt-row-card"><img src="images/pizza.jpg" alt="Pizza"><span>Wood-Fired Pizza</span></div>
+        <div class="bt-row-card"><img src="images/chocolate-cake.jpg" alt="Chocolate Cake"><span>Desserts</span></div>
+      </div>
+    </div>
+
+    <!-- SCENE 4: Sideways slide + nested vertical scroll inside focused card -->
+    <div class="bt-scene bt-s4" data-lb-scene="3">
+      <div class="bt-carousel-window">
+        <div class="bt-carousel-track" id="btCarouselTrack">
+
+          <div class="bt-scroll-card" data-bt-slide="0">
+            <div class="bt-scroll-head"><strong>Biryanis</strong><span>6 Types</span></div>
+            <div class="bt-scroll-body">
+              <div class="bt-scroll-inner">
+                <div class="bt-mini-dish"><img src="images/hyderabadi-dum-biryani.jpg" alt=""><div><b>Hyderabadi Dum</b><small>₹249</small></div></div>
+                <div class="bt-mini-dish"><img src="images/chicken-dum-biryani.jpg" alt=""><div><b>Chicken Dum</b><small>₹279</small></div></div>
+                <div class="bt-mini-dish"><img src="images/mutton-biryani.jpg" alt=""><div><b>Mutton Biryani</b><small>₹349</small></div></div>
+                <div class="bt-mini-dish"><img src="images/veg-biryani.jpg" alt=""><div><b>Veg Biryani</b><small>₹179</small></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bt-scroll-card is-focus" data-bt-slide="1">
+            <div class="bt-scroll-head"><strong>House Favorites</strong><span>Hot Now</span></div>
+            <div class="bt-scroll-body">
+              <div class="bt-scroll-inner">
+                <div class="bt-mini-dish"><img src="images/pizza.jpg" alt=""><div><b>Wood-Fired Pizza</b><small>₹249</small></div></div>
+                <div class="bt-mini-dish"><img src="images/veg-burger.jpg" alt=""><div><b>Veg Burger</b><small>₹129</small></div></div>
+                <div class="bt-mini-dish"><img src="images/pasta.jpg" alt=""><div><b>Creamy Pasta</b><small>₹219</small></div></div>
+                <div class="bt-mini-dish"><img src="images/paneer-tikka.jpg" alt=""><div><b>Paneer Tikka</b><small>₹189</small></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bt-scroll-card" data-bt-slide="2">
+            <div class="bt-scroll-head"><strong>Drinks &amp; Sweets</strong><span>Fresh</span></div>
+            <div class="bt-scroll-body">
+              <div class="bt-scroll-inner">
+                <div class="bt-mini-dish"><img src="images/fresh-juice.jpg" alt=""><div><b>Fresh Juice</b><small>₹69</small></div></div>
+                <div class="bt-mini-dish"><img src="images/chocolate-cake.jpg" alt=""><div><b>Chocolate Cake</b><small>₹99</small></div></div>
+                <div class="bt-mini-dish"><img src="images/egg-biryani.jpg" alt=""><div><b>Egg Biryani</b><small>₹199</small></div></div>
+                <div class="bt-mini-dish"><img src="images/paneer-tikka-biryani.jpg" alt=""><div><b>Paneer Biryani</b><small>₹229</small></div></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENE 5: Fixed spotlight swaps under electric-blue glow -->
+    <div class="bt-scene bt-s5" data-lb-scene="4">
+      <div class="bt-spot-card" id="btSpotCard">
+        <div class="bt-spot-media">
+          <img id="btSpotImg" src="images/hyderabadi-dum-biryani.jpg" alt="Royal Dum Biryanis">
+          <span class="bt-spot-badge" id="btSpotBadge">Biryani House</span>
+          <span class="bt-spot-price" id="btSpotPrice">From ₹179</span>
+        </div>
+      </div>
+      <div class="bt-spot-caption">
+        <span class="bt-spot-count" id="btSpotCount">01 / 04</span>
+        <h2 id="btSpotTitle">Royal Dum Biryanis</h2>
+        <p id="btSpotCaption">6 aromatic varieties cooked slow with saffron basmati &amp; raita.</p>
+      </div>
+    </div>
+
+    <!-- SCENE 6: Cards fold back inward into square cover on black -->
+    <div class="bt-scene bt-s6" data-lb-scene="5">
+      <div class="bt-fold-wrap">
+        <div class="bt-fold-card fc1"><img src="images/paneer-tikka.jpg" alt=""></div>
+        <div class="bt-fold-card fc2"><img src="images/pizza.jpg" alt=""></div>
+        <div class="bt-fold-card fc3"><img src="images/veg-burger.jpg" alt=""></div>
+        <div class="bt-fold-card fc4"><img src="images/chocolate-cake.jpg" alt=""></div>
+        <div class="bt-fold-cover">
+          <span class="bt-cover-kicker">Foodie Lovers</span>
+          <strong>MENU</strong>
+          <small>Scan QR • Order Live</small>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom progress & controls bar -->
+  <div class="bt-controls-bar">
+    <span class="bt-scene-label" id="lbSceneLabel">01 / 06 · Cover Palette Swap</span>
+    <div class="bt-progress" role="tablist" aria-label="Collection scenes">
+      <button type="button" class="bt-seg" data-lb-jump="0" aria-label="Scene 1: Cover"><span data-lb-fill="0"></span></button>
+      <button type="button" class="bt-seg" data-lb-jump="1" aria-label="Scene 2: Fan Out"><span data-lb-fill="1"></span></button>
+      <button type="button" class="bt-seg" data-lb-jump="2" aria-label="Scene 3: Gallery Row"><span data-lb-fill="2"></span></button>
+      <button type="button" class="bt-seg" data-lb-jump="3" aria-label="Scene 4: Nested Scroll"><span data-lb-fill="3"></span></button>
+      <button type="button" class="bt-seg" data-lb-jump="4" aria-label="Scene 5: Spotlight"><span data-lb-fill="4"></span></button>
+      <button type="button" class="bt-seg" data-lb-jump="5" aria-label="Scene 6: Fold Cover"><span data-lb-fill="5"></span></button>
+    </div>
+    <div class="bt-btns">
+      <button type="button" class="bt-ctrl" id="lbPauseBtn" aria-label="Pause template reel" aria-pressed="false"></button>
+      <button type="button" class="bt-ctrl" id="lbReplayBtn" aria-label="Replay template reel">
+        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a5 5 0 1 0 1.5-3.5L3 6"/><path d="M3 2.5V6h3.5"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="conveyor-section" id="conveyor" aria-label="Live Conveyor Belt Menu">
+  <div class="conv-layout">
+    <div class="conv-header">
+      <div class="conv-eyebrow">
+        <span></span>
+        Live Table Belt
+      </div>
+      <h2>Pick a Plate Straight <em>Off the Belt.</em></h2>
+      <ul class="conv-legend" id="convLegend" aria-hidden="true"></ul>
+      <div class="conv-caption" id="convCaption" aria-live="polite"></div>
+      <a href="#menu" class="conv-cta">See Full Menu ↓</a>
+    </div>
+
+    <div class="conv-stage-col">
+      <div class="conv-stage" id="convStage" role="group" aria-label="Rotating food conveyor belt" aria-roledescription="conveyor belt">
+        <div class="conv-belt" id="convBelt" aria-hidden="true"></div>
+      </div>
+      <div class="conv-controls">
+        <button type="button" class="conv-ctrl-btn" id="convPrev" aria-label="Previous plate">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>
+        </button>
+        <button type="button" class="conv-ctrl-btn" id="convPause" aria-label="Pause belt" aria-pressed="false"></button>
+        <button type="button" class="conv-ctrl-btn" id="convNext" aria-label="Next plate">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONVEYOR PLATE DIALOG -->
+<div class="conv-dialog" id="convDialog" role="dialog" aria-modal="true" aria-labelledby="convDialogTitle">
+  <div class="conv-dialog-backdrop"></div>
+  <div class="conv-dialog-card">
+    <button type="button" class="conv-dialog-close" id="convDialogClose" aria-label="Close">Close ✕</button>
+    <div class="conv-dialog-figure">
+      <span class="conv-dialog-glow" aria-hidden="true"></span>
+      <img id="convDialogImg" src="" alt="" draggable="false">
+      <span class="conv-dialog-ring" id="convDialogRing" aria-hidden="true"></span>
+    </div>
+    <div class="conv-dialog-info">
+      <p class="conv-dialog-counter">
+        <span class="conv-dialog-dot" id="convDialogDot" aria-hidden="true"></span>
+        <span id="convDialogCount">01 / 09</span>
+      </p>
+      <h3 id="convDialogTitle">Dish Name</h3>
+      <p class="conv-dialog-desc" id="convDialogDesc"></p>
+      <ul class="conv-dialog-details" id="convDialogDetails"></ul>
+      <div class="conv-dialog-actions">
+        <span class="conv-dialog-price" id="convDialogPrice">₹0</span>
+        <button type="button" class="conv-dialog-add" id="convDialogAdd">+ Add to Order</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="container" id="menu">
+  <div class="menu-banner">
+    <div class="menu-banner-top">
+      <div class="menu-eyebrow">
+        <span></span>
+        Wide Variety Available
+        <span></span>
+      </div>
+      <h2>Different Types of <em>Delicious Foods</em></h2>
+      <p>From spicy starters, aromatic biryanis, and juicy burgers to cheesy pizzas, refreshing drinks, and sweet desserts — all freshly made for you.</p>
+      <div class="search-wrapper">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input type="search" id="searchInput"
+          placeholder="Search biryani, burgers, pizza, pasta, drinks..." oninput="renderMenu()">
+      </div>
+    </div>
+
+    <div class="food-types-grid">
+      <button type="button" class="food-type-card card-starters" onclick="selectCategory('Starters'); document.getElementById('menuList').scrollIntoView({behavior:'smooth'});">
+        <span class="card-tag">Crispy</span>
+        <strong>Starters</strong>
+        <small>Spicy &amp; hot bites</small>
+        <span class="card-action">Explore →</span>
+        <span class="card-bg-emoji" aria-hidden="true">🥘</span>
+      </button>
+      <button type="button" class="food-type-card card-biryanis" onclick="selectCategory('Biryanis'); document.getElementById('menuList').scrollIntoView({behavior:'smooth'});">
+        <span class="card-tag">6 Types</span>
+        <strong>Biryanis</strong>
+        <small>Dum, chicken &amp; veg</small>
+        <span class="card-action">Explore →</span>
+        <span class="card-bg-emoji" aria-hidden="true">🍛</span>
+      </button>
+      <button type="button" class="food-type-card card-burgers" onclick="selectCategory('Burgers'); document.getElementById('menuList').scrollIntoView({behavior:'smooth'});">
+        <span class="card-tag">Loaded</span>
+        <strong>Burgers</strong>
+        <small>Fresh &amp; cheesy</small>
+        <span class="card-action">Explore →</span>
+        <span class="card-bg-emoji" aria-hidden="true">🍔</span>
+      </button>
+      <button type="button" class="food-type-card card-mains" onclick="selectCategory('Main Course'); document.getElementById('menuList').scrollIntoView({behavior:'smooth'});">
+        <span class="card-tag">Classic</span>
+        <strong>Main Course</strong>
+        <small>Pizza &amp; pasta</small>
+        <span class="card-action">Explore →</span>
+        <span class="card-bg-emoji" aria-hidden="true">🍕</span>
+      </button>
+      <button type="button" class="food-type-card card-drinks" onclick="selectCategory('Drinks'); document.getElementById('menuList').scrollIntoView({behavior:'smooth'});">
+        <span class="card-tag">Chilled</span>
+        <strong>Drinks</strong>
+        <small>Fresh fruit juices</small>
+        <span class="card-action">Explore →</span>
+        <span class="card-bg-emoji" aria-hidden="true">🥤</span>
+      </button>
+      <button type="button" class="food-type-card card-desserts" onclick="selectCategory('Desserts'); document.getElementById('menuList').scrollIntoView({behavior:'smooth'});">
+        <span class="card-tag">Sweet</span>
+        <strong>Desserts</strong>
+        <small>Cakes &amp; treats</small>
+        <span class="card-action">Explore →</span>
+        <span class="card-bg-emoji" aria-hidden="true">🍰</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="categories"></div>
+  <div class="menu-grid" id="menuList"></div>
+</section>
+
+<section class="qr-section" id="qr">
+  <div class="qr-banner">
+    <div class="qr-info">
+      <div class="qr-eyebrow">
+        <span></span>
+        Digital Table Menu
+      </div>
+      <h2>Scan &amp; Order in <em>Seconds.</em></h2>
+      <p>Point your phone camera at the QR code to open the Foodie Lovers Restaurant digital menu directly at your table — no app download needed.</p>
+
+      <div class="qr-steps">
+        <div class="qr-step">
+          <span class="step-num">1</span>
+          <div>
+            <strong>Open Camera</strong>
+            <small>Any smartphone works</small>
+          </div>
+        </div>
+        <div class="qr-step">
+          <span class="step-num">2</span>
+          <div>
+            <strong>Scan QR Code</strong>
+            <small>Instant menu access</small>
+          </div>
+        </div>
+        <div class="qr-step">
+          <span class="step-num">3</span>
+          <div>
+            <strong>Order Fresh</strong>
+            <small>Served to your table</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="qr-actions">
+        <button type="button" class="qr-download-btn" onclick="downloadQR()">⬇ Download QR Code</button>
+        <a href="#menu" class="qr-menu-link">Browse Menu ↑</a>
+      </div>
+    </div>
+
+    <div class="qr-card-wrap">
+      <div class="qr-card">
+        <div class="qr-card-header">
+          <span>🍴 Foodie Lovers</span>
+          <small>Menu</small>
+        </div>
+        <div class="qr-frame">
+          <div id="qrcode"></div>
+        </div>
+        <div class="qr-card-footer">
+          <strong>Scan to view menu</strong>
+          <small>Fresh • Fast • Contactless</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GOOGLE MAPS LOCATION -->
+<section class="location-section" id="location" aria-label="Restaurant Location and Google Maps">
+  <div class="loc-inner">
+    <div class="loc-info">
+      <div class="loc-eyebrow">
+        <span></span>
+        Find Us on the Map
+      </div>
+      <h2>Visit <em>Foodie Lovers</em> Restaurant</h2>
+      <p class="loc-sub">Dine in with fresh dum biryanis, wood-fired pizzas, smoky starters, and chilled drinks — we're easy to find and ready to serve.</p>
+
+      <div class="loc-cards">
+        <div class="loc-card">
+          <span class="loc-card-icon" aria-hidden="true">📍</span>
+          <div>
+            <small>Address</small>
+            <strong id="restaurantAddress">Foodie Lovers Restaurant, Opposite RTC Complex, Paderu, Sitharama Raju District, Andhra Pradesh</strong>
+          </div>
+        </div>
+        <div class="loc-card">
+          <span class="loc-card-icon" aria-hidden="true">🕒</span>
+          <div>
+            <small>Opening Hours</small>
+            <strong>Open Daily · 11:00 AM – 11:00 PM</strong>
+          </div>
+        </div>
+        <div class="loc-card">
+          <span class="loc-card-icon" aria-hidden="true">📞</span>
+          <div>
+            <small>Reservations &amp; Takeaway</small>
+            <strong><a href="tel:+919390944513" style="color: inherit; text-decoration: none;">+91 93909 44513</a></strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="loc-actions">
+        <a
+          class="loc-btn-primary"
+          id="locDirectionsLink"
+          href="https://www.google.com/maps/search/?api=1&query=Paderu+RTC+Complex%2C+Paderu%2C+Alluri+Sitharama+Raju+District%2C+Andhra+Pradesh"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Get Directions ↗
+        </a>
+        <button type="button" class="loc-btn-secondary" id="copyAddressBtn" onclick="copyRestaurantAddress()">
+          Copy Address
+        </button>
+      </div>
+    </div>
+
+    <div class="loc-map-wrap">
+      <!-- Replace the query in src below with your exact Google Maps address or pin -->
+      <iframe
+        class="loc-map-frame"
+        title="Foodie Lovers Restaurant on Google Maps"
+        src="https://maps.google.com/maps?q=Paderu%20RTC%20Complex%2C%20Paderu%2C%20Alluri%20Sitharama%20Raju%20District%2C%20Andhra%20Pradesh&t=&z=16&ie=UTF8&iwloc=&output=embed"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        allowfullscreen
+      ></iframe>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <p class="footer-copy">© 2026 Foodie Lovers Restaurant. All Rights Reserved.</p>
+  <div class="footer-socials" aria-label="Follow Foodie Lovers Restaurant">
+    <a href="https://instagram.com/" target="_blank" rel="noopener noreferrer" class="social-btn social-ig" aria-label="Instagram" title="Instagram">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+    </a>
+    <a href="https://facebook.com/" target="_blank" rel="noopener noreferrer" class="social-btn social-fb" aria-label="Facebook" title="Facebook">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M14 9h3V5h-3c-2.8 0-5 2.2-5 5v2H6v4h3v6h4v-6h3.2l.8-4H13v-2c0-.6.4-1 1-1Z"/></svg>
+    </a>
+    <a href="https://wa.me/919390944513" target="_blank" rel="noopener noreferrer" class="social-btn social-wa" aria-label="WhatsApp" title="WhatsApp">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.6.1-.2.2-.6.8-.8 1-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5l.4-.4c.1-.1.2-.3.2-.4.1-.1 0-.3 0-.4l-.7-1.7c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.2-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.7 4.3 3.8.6.3 1.1.4 1.4.5.6.2 1.1.2 1.6.1.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1-.1-.1-.3-.2-.5-.3Z"/></svg>
+    </a>
+    <a href="https://youtube.com/" target="_blank" rel="noopener noreferrer" class="social-btn social-yt" aria-label="YouTube" title="YouTube">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3L10 15Z"/></svg>
+    </a>
+    <a href="https://x.com/" target="_blank" rel="noopener noreferrer" class="social-btn social-x" aria-label="X" title="X">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M18.2 2h3.4l-7.4 8.5L23 22h-6.8l-5.3-7-6.1 7H1.4l7.9-9.1L1 2h7l4.8 6.4L18.2 2Zm-1.2 18h1.9L7.1 3.9H5.1L17 20Z"/></svg>
+    </a>
+  </div>
+</footer>
+
+</div>
+
+<!-- CART -->
+<div class="modal" id="cartModal">
+  <div class="modal-content">
+    <button class="close" onclick="closeCart()">✕</button>
+    <h2>Your Cart</h2>
+    <div id="cartItems"></div>
+    <h3>Total: ₹<span id="total">0</span></h3>
+
+    <form id="checkoutForm">
+      <input id="customerName" placeholder="Customer Name" required>
+      <input id="tableNumber" placeholder="Table Number" required>
+
+      <div class="pay-method-group">
+        <span class="pay-label">Payment Method</span>
+        <div class="pay-options">
+          <label class="pay-option">
+            <input type="radio" name="paymentMethod" value="Cash / Card" checked onchange="togglePaymentQR()">
+            <span>💵 Cash / Card</span>
+          </label>
+          <label class="pay-option">
+            <input type="radio" name="paymentMethod" value="Razorpay" onchange="togglePaymentQR()">
+            <span>💳 Razorpay</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="rzp-box hidden" id="razorpayBox">
+        <div class="rzp-head">
+          <strong>Razorpay Secure Checkout</strong>
+          <span class="rzp-amount">₹<span id="rzpAmount">0</span></span>
+        </div>
+        <p class="rzp-desc">Pay instantly via UPI, Debit/Credit Cards, Wallets &amp; Netbanking.</p>
+        <p class="rzp-status" id="rzpStatusText">Checking Razorpay connection...</p>
+      </div>
+
+      <button type="submit" class="place-order-btn">Place Order</button>
+    </form>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="modal" id="adminModal">
+  <div class="modal-content admin-content">
+    <button class="close" onclick="closeAdmin()">✕</button>
+    <div id="loginSection">
+      <h2>Admin Login</h2>
+      <input type="password" id="adminPassword"
+        placeholder="Enter Password">
+      <button onclick="loginAdmin()">Login</button>
+      <p>Demo password: admin123</p>
+    </div>
+
+    <div id="dashboard" class="hidden">
+      <h2>Admin Dashboard</h2>
+      <p>Total Dishes: <span id="dishCount">0</span></p>
+      <p>Total Orders: <span id="orderCount">0</span></p>
+
+      <h3>Add Food Item</h3>
+      <form id="addDishForm">
+        <input id="dishName" placeholder="Food Name" required>
+        <input id="dishPrice" type="number" min="1"
+          placeholder="Price" required>
+        <select id="dishCategory">
+          <option>Starters</option>
+          <option>Biryanis</option>
+          <option>Main Course</option>
+          <option>Burgers</option>
+          <option>Drinks</option>
+          <option>Desserts</option>
+        </select>
+        <input id="dishEmoji" placeholder="Food Emoji" value="🍽️">
+        <input id="dishDescription" placeholder="Description">
+        <button type="submit">Add Food</button>
+      </form>
+
+      <h3>Manage Menu</h3>
+      <div id="adminDishes"></div>
+
+      <h3>Customer Orders</h3>
+      <div id="adminOrders"></div>
+
+      <button onclick="logoutAdmin()">Logout</button>
+    </div>
+  </div>
+</div>
+
+<!-- KITCHEN DASHBOARD (KDS) -->
+<div class="kds-modal" id="kitchenModal" role="dialog" aria-modal="true" aria-labelledby="kdsTitle">
+  <div class="kds-backdrop" onclick="closeKitchen()"></div>
+  <div class="kds-panel">
+    <div class="kds-header">
+      <div class="kds-brand">
+        <span class="kds-icon">👨‍🍳</span>
+        <div>
+          <h2 id="kdsTitle">Kitchen Dashboard</h2>
+          <small>Foodie Lovers Restaurant · Live Order Queue</small>
+        </div>
+      </div>
+      <div class="kds-header-right">
+        <span class="kds-live-pill"><i></i> LIVE · <span id="kdsClock">00:00</span></span>
+        <button type="button" class="kds-top-btn is-accent" onclick="addDemoKitchenOrder()">+ Test Order</button>
+        <button type="button" class="kds-top-btn" onclick="clearCompletedOrders()">Clear Done</button>
+        <button type="button" class="kds-close" onclick="closeKitchen()" aria-label="Close kitchen dashboard">✕</button>
+      </div>
+    </div>
+
+    <div class="kds-stats" id="kdsStats"></div>
+    <div class="kds-tabs" id="kdsTabs"></div>
+    <div class="kds-grid" id="kdsGrid"></div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script src="kitchen.js"></script>
+<script src="conveyor.js"></script>
+<script src="launch-banner.js"></script>
+</body>
+</html>
