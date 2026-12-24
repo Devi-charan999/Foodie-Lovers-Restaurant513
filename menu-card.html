@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Foodie Lovers Restaurant - Menu Card</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #1e293b;
+      padding: 28px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .toolbar {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tb-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: none;
+      font-size: 14px;
+      font-weight: bold;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .tb-btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .tb-back { background: rgba(255, 255, 255, 0.14); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.25); }
+    .tb-print { background: #f59e0b; color: #111827; box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35); }
+
+    /* PRINTABLE A4-PROPORTION MENU CARD */
+    .menu-card {
+      width: 100%;
+      max-width: 780px;
+      background: #fffdf8;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 4px solid #f59e0b;
+      box-shadow: 0 32px 70px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, #0b1628 0%, #102542 60%, #073d7a 100%);
+      color: #ffffff;
+      text-align: center;
+      padding: 36px 28px 30px;
+      border-bottom: 4px solid #f59e0b;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #fbbf24, #d97706);
+      font-size: 32px;
+      margin-bottom: 12px;
+      box-shadow: 0 12px 26px rgba(245, 158, 11, 0.38);
+    }
+
+    .card-header h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 38px;
+      letter-spacing: -0.4px;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .card-header .tagline {
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: #fbbf24;
+      margin-bottom: 8px;
+    }
+
+    .card-header .hours {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .card-body {
+      padding: 30px 34px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px 34px;
+    }
+
+    .cat-block.full {
+      grid-column: 1 / -1;
+    }
+
+    .cat-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20px;
+      color: #0b1628;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      border-bottom: 2px solid #f59e0b;
+    }
+
+    .cat-title small {
+      margin-left: auto;
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .dish-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .biryani-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 28px;
+    }
+
+    .dish-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .dish-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .dish-name {
+      font-size: 15px;
+      font-weight: bold;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+
+    .dish-desc {
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.35;
+    }
+
+    .dish-price {
+      font-size: 15px;
+      font-weight: bold;
+      color: #b45309;
+      white-space: nowrap;
+    }
+
+    .card-footer {
+      background: #0b1628;
+      color: #f8fafc;
+      padding: 24px 34px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 24px;
+      border-top: 4px solid #f59e0b;
+    }
+
+    .footer-info h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20px;
+      color: #fbbf24;
+      margin-bottom: 8px;
+    }
+
+    .footer-info p {
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.6;
+    }
+
+    .footer-url {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #93c5fd;
+      font-family: monospace;
+      font-size: 12px;
+      word-break: break-all;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 14px;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    #menuCardQr {
+      width: 148px;
+      height: 148px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #menuCardQr img,
+    #menuCardQr canvas {
+      display: block;
+      width: 148px !important;
+      height: 148px !important;
+      image-rendering: pixelated;
+    }
+
+    .qr-box small {
+      display: block;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: bold;
+      color: #0f172a;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    @media (max-width: 640px) {
+      .card-body,
+      .biryani-grid,
+      .card-footer {
+        grid-template-columns: 1fr;
+      }
+
+      .card-footer {
+        text-align: center;
+        justify-items: center;
+      }
+
+      .card-body {
+        padding: 22px 20px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .toolbar {
+        display: none;
+      }
+      .menu-card {
+        max-width: 100%;
+        border-radius: 0;
+        box-shadow: none;
+        border: 3px solid #f59e0b;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <a href="index.html" class="tb-btn tb-back">← Back to Live Menu</a>
+    <button type="button" class="tb-btn tb-print" onclick="window.print()">🖨️ Print / Save Menu Card PDF</button>
+  </div>
+
+  <article class="menu-card">
+    <header class="card-header">
+      <div class="brand-badge">🍴</div>
+      <p class="tagline">Fresh • Spicy • Handcrafted</p>
+      <h1>Foodie Lovers Restaurant</h1>
+      <p class="hours">Open Daily · 11:00 AM – 11:00 PM · Dine-In &amp; Takeaway</p>
+    </header>
+
+    <div class="card-body">
+      <section class="cat-block full">
+        <h2 class="cat-title">🍛 Royal Biryanis <small>6 Varieties</small></h2>
+        <ul class="dish-list biryani-grid">
+          <li class="dish-row">
+            <div>
+              <div class="dish-name">Hyderabadi Dum Biryani</div>
+              <div class="dish-desc">Aromatic saffron basmati slow-cooked with rich dum spices</div>
+            </div>
+            <span class="dish-price">₹249</span>
+          </li>
+          <li class="dish-row">
+            <div>
+              <div class="dish-name">Chicken Dum Biryani</div>
+              <div class="dish-desc">Juicy spiced chicken layered with fragrant basmati rice</div>
+            </div>
+            <span class="dish-price">₹279</span>
+          </li>
+          <li class="dish-row">
+            <div>
+              <div class="dish-name">Mutton Biryani</div>
+              <div class="dish-desc">Tender slow-cooked mutton in classic royal biryani masala</div>
+            </div>
+            <span class="dish-price">₹349</span>
+          </li>
+          <li class="dish-row">
+            <div>
+              <div class="dish-name">Paneer Tikka Biryani</div>
+              <div class="dish-desc">Smoky grilled paneer cubes layered with spiced rice</div>
+            </div>
+            <span class="dish-price">₹229</span>
+          </li>
+          <li class="dish-row">
+            <div>
+              <div class="dish-name">Veg Biryani</div>
+              <div class="dish-desc">Garden fresh vegetables cooked with aromatic whole spices</div>
+            </div>
+            <span class="dish-price">₹179</span>
+          </li>
+          <li class="dish-row">
+            <div>
+              <div class="dish-name">Egg Biryani</div>
+              <div class="dish-desc">Masala-roasted eggs layered in flavorful dum biryani rice</div>
+            </div>
+            <span class="dish-price">₹199</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="cat-block">
+        <h2 class="cat-title">🥘 Starters</h2>
+        <ul class="dish-list">
+          <li class="dish-row">
+            <div>
+              <div class="dish-name">Paneer Tikka</div>
+              <div class="dish-desc">Spicy grilled paneer with mint chutney</div>
+            </div>
+            <span class="dish-price">₹189</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="cat-block">
+        <h2 class="cat-title">🍔 Burgers</h2>
+        <ul class="dish-list">
+          <li class="dish-row">
+            <div>
+              <div class="dish-name">Veg Burger</div>
+              <div class="dish-desc">Fresh crispy vegetable burger with cheese</div>
+            </div>
+            <span class="dish-price">₹129</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="cat-block">
+        <h2 class="cat-title">🍕 Main Course</h2>
+        <ul class="dish-list">
+          <li class="dish-row">
+            <div>
+              <div class="dish-name">Pizza</div>
+              <div class="dish-desc">Cheesy delicious wood-fired style pizza</div>
+            </div>
+            <span class="dish-price">₹249</span>
+          </li>
+          <li class="dish-row">
+            <div>
+              <div class="dish-name">Pasta</div>
+              <div class="dish-desc">Creamy Italian herb pasta</div>
+            </div>
+            <span class="dish-price">₹219</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="cat-block">
+        <h2 class="cat-title">🥤 Drinks &amp; 🍰 Desserts</h2>
+        <ul class="dish-list">
+          <li class="dish-row">
+            <div>
+              <div class="dish-name">Fresh Juice</div>
+              <div class="dish-desc">Chilled fresh fruit juice</div>
+            </div>
+            <span class="dish-price">₹69</span>
+          </li>
+          <li class="dish-row">
+            <div>
+              <div class="dish-name">Chocolate Cake</div>
+              <div class="dish-desc">Rich sweet chocolate cake slice</div>
+            </div>
+            <span class="dish-price">₹99</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <footer class="card-footer">
+      <div class="footer-info">
+        <h3>Scan to Order Online</h3>
+        <p>📍 Opposite RTC Complex, Paderu, Sitharama Raju District, Andhra Pradesh</p>
+        <p>📞 Reservations &amp; Takeaway: <strong>+91 93909 44513</strong></p>
+        <span class="footer-url" id="cardMenuUrl">https://deluxe-brigadeiros-f74510.netlify.app/#menu</span>
+      </div>
+      <div class="qr-box">
+        <div id="menuCardQr"></div>
+        <small>Scan Live Menu</small>
+      </div>
+    </footer>
+  </article>
+
+  <script>
+    const { protocol, hostname, origin, pathname } = window.location;
+    let menuUrl = "https://deluxe-brigadeiros-f74510.netlify.app/#menu";
+
+    if (hostname && hostname !== "localhost" && hostname !== "127.0.0.1" && protocol.startsWith("http")) {
+      const cleanHost = hostname.replace(/^[a-f0-9]{16,}--([^.]+\.netlify\.app)$/i, "$1");
+      const baseOrigin = cleanHost !== hostname ? `${protocol}//${cleanHost}` : origin;
+      const basePath = pathname.replace(/menu-card\.html$/i, "");
+      menuUrl = `${baseOrigin}${basePath}#menu`;
+    }
+
+    document.getElementById("cardMenuUrl").textContent = menuUrl;
+
+    if (window.QRCode) {
+      new QRCode(document.getElementById("menuCardQr"), {
+        text: menuUrl,
+        width: 148,
+        height: 148,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+  </script>
+</body>
+</html>
